@@ -16,7 +16,8 @@ final class WalkTests: XCTestCase {
         store.disableDialogs = true
         let own = ProcessInfo.processInfo.environment
         app = XCUIApplication()
-        app.launchArguments = arguments
+        // A new phone, unless it is the one that holds the sample clips: what an earlier test paid for would show as "already paid".
+        app.launchArguments = arguments + (phone ? [] : ["-identity", "new"])
         app.launchEnvironment["GENMAGIC_UI"] = "1"
         app.launchEnvironment["GENMAGIC_TEST"] = try XCTUnwrap(own["GENMAGIC_TEST"], "the walk's secret")
         if phone { app.launchEnvironment["GENMAGIC_PHONE"] = try XCTUnwrap(own["GENMAGIC_PHONE"], "the sample phone") }
@@ -100,8 +101,8 @@ final class WalkTests: XCTestCase {
         tap("make-clip", "a clip")
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 60), "it is answered")
         keep("20-refused")
-        let words = app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS 'breaks our rules'")).firstMatch
-        XCTAssertTrue(words.exists, "it is refused in words, for our rules")
+        let words = app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'you were not charged'")).firstMatch
+        XCTAssertTrue(words.exists, "it is refused in words, which say that nothing was charged")
         XCTAssertTrue(store.allTransactions().isEmpty, "nothing was paid")
     }
 

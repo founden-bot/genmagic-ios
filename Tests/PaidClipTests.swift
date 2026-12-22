@@ -65,6 +65,7 @@ final class PaidClipTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: Stage(till: till).environment(studio))
         window.makeKeyAndVisible()
+        defer { window.isHidden = true }  // kept to the end: a payment's answer comes back to the screen that asked
         // As in the app: it starts by itself, and the screen goes on with what is there.
         let running = Task { await studio.start() }
         defer { running.cancel() }
@@ -93,9 +94,6 @@ final class PaidClipTests: XCTestCase {
         print("PAY the clip is being made")
         let paid = store.allTransactions()
         XCTAssertEqual(paid.map(\.productIdentifier), [clip.id], "one purchase of one clip, and only one")
-        for await t in Transaction.all {
-            if case .verified(let v) = t { print("PAY \(v.productID) \(v.id): signature verified by the phone, for this phone \(v.appAccountToken == Identity.current.id)") } else { print("PAY signature NOT verified by the phone") }
-        }
         try await wait(studio, 900, "the paid clip")
         let made = try await API.file(XCTUnwrap(studio.open))
         let asset = AVURLAsset(url: made)
