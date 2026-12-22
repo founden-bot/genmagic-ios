@@ -13,7 +13,7 @@ struct LibraryView: View {
                     VStack(spacing: 16) {
                         Mark().frame(width: 72)
                         Text("Nothing made yet").font(.title3.weight(.semibold))
-                        Text(studio.holdings.free ? "Your first picture is free." : "Your clips and pictures will be here.").foregroundStyle(.secondary)
+                        Text(studio.hasFree ? "Your first picture is free." : "Your clips and pictures will be here.").foregroundStyle(.secondary)
                         Button("Make something") { tab = 0 }.buttonStyle(BigButton()).frame(maxWidth: 240)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

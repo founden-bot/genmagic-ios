@@ -34,6 +34,10 @@ final class Studio {
         for m in h.makes where m.state == .making || (m.state == .done && m.checked != true) { follow(m) }
     }
 
+    /// The free picture is still there. The server's word at the moment of making is the last one.
+    var hasFree: Bool { holdings.free && !freeOver }
+    private var freeOver = false
+
     func units(_ offer: Offer) -> Int { holdings.units[offer.id] ?? 0 }
 
     /// Makes one. A unit already held is used first; otherwise Apple's payment sheet opens, after the check has passed.
@@ -44,7 +48,7 @@ final class Studio {
         do {
             busy = "Checking your idea"
             var ticket = try await API.check(request)
-            let free = request.kind == .picture && holdings.free
+            let free = request.kind == .picture && hasFree
             if !free && units(request.offer) == 0 {
                 busy = "Waiting for the App Store"
                 switch await shop.buy(request.offer, with: purchase) {
@@ -82,6 +86,7 @@ final class Studio {
             await refresh()
         } catch let e as APIError {
             drop(request.id.uuidString.lowercased())
+            if e.code == "no_free" { freeOver = true }
             problem = e.message
             await refresh()
         } catch {}
@@ -122,7 +127,7 @@ final class Studio {
     /// Stills of a finished clip, looked at by the content check before anybody sees it.
     private func look(_ m: Make) async throws -> Make {
         let file = try await API.file(m)
-        let stills = await Self.stills(file, count: 4, side: 640).compactMap { $0.jpegData(compressionQuality: 0.6) }.map { "data:image/jpeg;base64,\($0.base64EncodedString())" }
+        let stills = await Self.stills(file, count: 6, side: 560).compactMap { $0.jpegData(compressionQuality: 0.6) }.map { "data:image/jpeg;base64,\($0.base64EncodedString())" }
         let seen = try await API.frames(m.id, stills)
         if seen.state == .withheld { try? FileManager.default.removeItem(at: file) }
         return seen

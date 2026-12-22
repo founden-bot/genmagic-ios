@@ -19,7 +19,7 @@ struct CreateView: View {
 
     private var words: String { prompt.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var sells: Offer { kind == .video ? offer : .pictures }
-    private var freeFrame: Bool { studio.holdings.free && photo == nil }
+    private var freeFrame: Bool { studio.hasFree && photo == nil }
 
     var body: some View {
         NavigationStack {
@@ -70,13 +70,14 @@ struct CreateView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Made with GenMagic. Tap one to start from its words.").font(.subheadline).foregroundStyle(.secondary)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                LazyHStack(spacing: 12) {
                     ForEach(Idea.all) { i in
                         Button { prompt = i.prompt; shape = i.shape; photo = nil; idea = i.id } label: { IdeaCard(idea: i, chosen: idea == i.id && prompt == i.prompt) }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("idea-\(i.id)")
                     }
                 }
+                .frame(height: 240)
                 .padding(.horizontal, 20)
             }
             .padding(.horizontal, -20)

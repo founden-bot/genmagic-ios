@@ -9,6 +9,8 @@ struct ResultView: View {
     @Environment(Studio.self) private var studio
     @Environment(\.dismiss) private var dismiss
     @Environment(\.purchase) private var purchase
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("askedForReview") private var askedForReview = false
     @State private var file: URL?
     @State private var saved = false
     @State private var note: String?
@@ -152,6 +154,12 @@ struct ResultView: View {
                     if make.isPicture { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: file) } else { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file) }
                 }
                 saved = true
+                // Someone who keeps a clip is asked once what they think, by the App Store's own question.
+                if !make.isPicture, !askedForReview, Walk.secret == nil {
+                    askedForReview = true
+                    try? await Task.sleep(for: .seconds(1.5))
+                    requestReview()
+                }
             } catch { note = "It could not be saved. Check that this phone has room left." }
         }
     }
