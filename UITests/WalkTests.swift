@@ -95,6 +95,17 @@ final class WalkTests: XCTestCase {
         XCTAssertTrue(store.allTransactions().isEmpty, "nothing was paid")
     }
 
+    /// What each purchase looks like in the app, for App Review: the three clips, and the pack of pictures.
+    func testPrices() throws {
+        try start(["-agreed", "Meta-1", "-prompt", "A lighthouse in a storm, waves breaking over the rocks, a boat finds its way home"], phone: true)
+        XCTAssertTrue(app.staticTexts["$3.99"].firstMatch.waitForExistence(timeout: 60), "the App Store's prices load")
+        app.swipeUp()
+        keep("price-clips", after: 3)
+        app.buttons["Picture"].firstMatch.tap()
+        see("make-picture", 20, "the pack of pictures")
+        keep("price-pictures", after: 2)
+    }
+
     /// The App Store's pictures, from the phone that holds the sample clips.
     func testStorePictures() throws {
         try start(["-storePictures", "-openMine", "-agreed", "Meta-1"], phone: true)

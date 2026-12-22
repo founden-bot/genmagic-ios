@@ -3,7 +3,7 @@
 
   asc.py listing              words (listing.json), category, age answers, rights, free app, where it is offered, notices address
   asc.py pictures <dir>       the framed PNGs of <dir>, sorted, in the 6.9" slot
-  asc.py iap-picture <png>    the picture App Review sees beside each in-app purchase
+  asc.py iap-picture <clips png> <pack png>   what App Review sees beside each in-app purchase
   asc.py review [phone]       notes for App Review, with the contact when a phone is given
   asc.py build <number>       that processed build on version 1.0
   asc.py submit               version 1.0 and the in-app purchases to App Review
@@ -100,9 +100,10 @@ def pictures(folder):
 
 def purchases(): return call("GET", f"v1/apps/{APP}/inAppPurchasesV2?limit=50")["data"]
 
-def iap_picture(path):
-    data = open(path, "rb").read()
+def iap_picture(clips, pack):
     def one(p):
+        path = pack if "pictures" in p["attributes"]["productId"] else clips
+        data = open(path, "rb").read()
         old = call("GET", f"v2/inAppPurchases/{p['id']}/appStoreReviewScreenshot", ok=(404,)).get("data")
         if old: call("DELETE", f"v1/inAppPurchaseAppStoreReviewScreenshots/{old['id']}")
         upload("inAppPurchaseAppStoreReviewScreenshots", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"inAppPurchaseV2": rel("inAppPurchases", p["id"])}}, data)

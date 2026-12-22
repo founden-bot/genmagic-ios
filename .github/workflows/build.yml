@@ -62,7 +62,7 @@ jobs:
           TEST_RUNNER_GENMAGIC_PHONE: ${{ secrets.IOS_SAMPLE_PHONE }}
         run: |
           set -a; . store/shots.env; set +a
-          ./scripts/walk.sh pictures testStorePictures
+          ./scripts/walk.sh pictures testStorePictures testPrices
       - run: |
           mkdir -p build/framed && swift scripts/frame-pictures.swift build/pictures build/framed
           ./scripts/release.sh build/pictures/*.png build/framed/*.png
