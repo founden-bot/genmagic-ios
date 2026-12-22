@@ -5,6 +5,7 @@
   asc.py pictures <dir>       the framed PNGs of <dir>, sorted, in the 6.9" slot
   asc.py iap-picture <clips png> <pack png>   what App Review sees beside each in-app purchase
   asc.py review [phone]       notes for App Review, with the contact when a phone is given
+  asc.py film <mp4>           a film of the app on a real iPhone for App Review (made with phone.py), in place of the last one
   asc.py build <number>       that processed build on version 1.0
   asc.py submit               version 1.0 and the in-app purchases to App Review
   asc.py state                what Apple holds now
@@ -121,6 +122,17 @@ def review(phone=None):
     else: call("POST", "v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": a, "relationships": {"appStoreVersion": rel("appStoreVersions", v)}}})
     print("review details set")
 
+def film(path):
+    d = call("GET", f"v1/appStoreVersions/{version()}/appStoreReviewDetail")["data"]["id"]
+    for old in call("GET", f"v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]: call("DELETE", f"v1/appStoreReviewAttachments/{old['id']}")
+    data = open(path, "rb").read()
+    made = upload("appStoreReviewAttachments", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"appStoreReviewDetail": rel("appStoreReviewDetails", d)}}, data)
+    for _ in range(12):
+        at = call("GET", f"v1/appStoreReviewAttachments/{made}")["data"]["attributes"]
+        if at["assetDeliveryState"]["state"] not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
+        time.sleep(5)
+    print("film", at["fileName"], at["fileSize"], at["assetDeliveryState"])
+
 def build(number):
     b = call("GET", f"v1/builds?filter[app]={APP}&filter[version]={number}")["data"]
     if not b: raise SystemExit(f"build {number} is not in App Store Connect yet")
@@ -160,4 +172,4 @@ def state():
 
 if __name__ == "__main__":
     step, rest = sys.argv[1], sys.argv[2:]
-    {"listing": listing, "pictures": pictures, "iap-picture": iap_picture, "review": review, "build": build, "submit": submit, "state": state}[step](*rest)
+    {"listing": listing, "pictures": pictures, "iap-picture": iap_picture, "review": review, "film": film, "build": build, "submit": submit, "state": state}[step](*rest)
