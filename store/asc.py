@@ -156,7 +156,7 @@ def state():
     for p in purchases(): print("purchase", p["attributes"]["productId"], p["attributes"]["state"])
     for r in call("GET", f"v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS")["data"]:
         items = call("GET", f"v1/reviewSubmissions/{r['id']}/items?limit=50")["data"]
-        print("submission", r["id"], r["attributes"]["state"], r["attributes"].get("submittedDate"), [(i["attributes"]["state"], [k for k, w in i["relationships"].items() if w.get("data")]) for i in items])
+        print("submission", r["id"], r["attributes"]["state"], r["attributes"].get("submittedDate"), [(i["attributes"]["state"], [k for k, w in i.get("relationships", {}).items() if w.get("data")]) for i in items])
 
 if __name__ == "__main__":
     step, rest = sys.argv[1], sys.argv[2:]
