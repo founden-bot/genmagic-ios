@@ -1,0 +1,75 @@
+{
+  "identifier": "6B2A8A6A",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6B000001",
+      "localizations": [
+        {
+          "description": "One 8 second video clip with sound",
+          "displayName": "8 second clip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "co.genmagic.app.clip8",
+      "referenceName": "8 second clip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "6B000002",
+      "localizations": [
+        {
+          "description": "One 15 second video clip with sound",
+          "displayName": "15 second clip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "co.genmagic.app.clip15",
+      "referenceName": "15 second clip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "3.99",
+      "familyShareable": false,
+      "internalID": "6B000003",
+      "localizations": [
+        {
+          "description": "One 30 second video clip with sound",
+          "displayName": "30 second clip",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "co.genmagic.app.clip30",
+      "referenceName": "30 second clip",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6B000004",
+      "localizations": [
+        {
+          "description": "20 pictures made from your words",
+          "displayName": "20 pictures",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "co.genmagic.app.pictures20",
+      "referenceName": "20 pictures",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

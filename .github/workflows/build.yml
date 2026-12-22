@@ -1,0 +1,68 @@
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      app: { description: "The app file for the App Store", type: boolean, default: true }
+      walk: { description: "The walk from first open to a paid clip (one real clip on the live server)", type: boolean, default: true }
+      pictures: { description: "The App Store pictures", type: boolean, default: true }
+      runner: { description: "Mac image (Apple-chip runners were scarce on 22 Dec 2026)", default: macos-26-intel }
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: build-${{ github.run_number }}
+jobs:
+  app:
+    if: inputs.app
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/get-xcodegen.sh
+      - name: Project
+        run: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
+          xcodegen generate
+      - name: Archive (unsigned; it is signed when it is uploaded)
+        run: |
+          set -o pipefail
+          xcodebuild -project GenMagic.xcodeproj -scheme GenMagic -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -archivePath build/GenMagic.xcarchive archive CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u; tail -20 build.log; exit 1; }
+          grep -E "warning:" build.log | sort -u | head -20 || true
+          mkdir -p build/Payload && cp -R build/GenMagic.xcarchive/Products/Applications/GenMagic.app build/Payload/
+          (cd build && zip -qry GenMagic.ipa Payload) && ls -la build/GenMagic.ipa
+      - run: ./scripts/release.sh build/GenMagic.ipa
+  walk:
+    if: inputs.walk
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/get-xcodegen.sh
+      - run: xcodegen generate
+      - env:
+          TEST_RUNNER_GENMAGIC_TEST: ${{ secrets.IOS_TEST_SECRET }}
+        run: ./scripts/walk.sh walk testFirstOpenToPaidClip testRefusedBeforePaying
+      - if: always()
+        run: ./scripts/release.sh build/walk/*.png
+  pictures:
+    if: inputs.pictures
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/get-xcodegen.sh
+      - run: xcodegen generate
+      - env:
+          TEST_RUNNER_GENMAGIC_TEST: ${{ secrets.IOS_TEST_SECRET }}
+          TEST_RUNNER_GENMAGIC_PHONE: ${{ secrets.IOS_SAMPLE_PHONE }}
+        run: |
+          set -a; . store/shots.env; set +a
+          ./scripts/walk.sh pictures testStorePictures
+      - run: |
+          mkdir -p build/framed && swift scripts/frame-pictures.swift build/pictures build/framed
+          ./scripts/release.sh build/pictures/*.png build/framed/*.png

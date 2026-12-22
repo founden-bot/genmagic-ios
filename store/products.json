@@ -1,0 +1,6 @@
+[
+  {"id": "co.genmagic.app.clip8", "ref": "8-second clip", "name": "8-second clip", "description": "One AI video clip, 8 seconds, with sound", "usd": "0.99"},
+  {"id": "co.genmagic.app.clip15", "ref": "15-second clip", "name": "15-second clip", "description": "One AI video clip, 15 seconds, with sound", "usd": "1.99"},
+  {"id": "co.genmagic.app.clip30", "ref": "30-second clip", "name": "30-second clip", "description": "One AI video clip, 30 seconds, with sound", "usd": "3.99"},
+  {"id": "co.genmagic.app.pictures20", "ref": "20 pictures", "name": "20 pictures", "description": "Twenty AI pictures, used whenever you like", "usd": "0.99"}
+]
