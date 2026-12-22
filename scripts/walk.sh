@@ -25,7 +25,7 @@ run() { # run <result name> <target/class/test>...
   local result=$1; shift
   local only=(); for t in "$@"; do only+=("-only-testing:$t"); done
   xcodebuild test-without-building -project GenMagic.xcodeproj -scheme GenMagic -derivedDataPath build/derived -destination "id=$DEVICE" \
-    -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 "${only[@]}" -resultBundlePath "build/$result.xcresult" 2>&1 | tee -a test.log | grep --line-buffered -E "Test Case|error:|PAY |PAID CLIP|\*\* TEST"
+    -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 "${only[@]}" ${AGAIN[@]+"${AGAIN[@]}"} -resultBundlePath "build/$result.xcresult" 2>&1 | tee -a test.log | grep --line-buffered -E "Test Case|error:|PAY |PAID CLIP|\*\* TEST"
 }
 STATUS=0
 UI=()
@@ -48,7 +48,11 @@ for t in "$@"; do
   else UI+=("GenMagicUITests/WalkTests/$t"); fi
 done
 if [ ${#UI[@]} -gt 0 ]; then
-  run "$NAME" "${UI[@]}" || STATUS=1
+  # On a phone that has just started, the first test may never begin or time out on its first question (22 Dec 2026, runs
+  # 28 and 29), so the app is opened once before them, and a test that fails gets one more try.
+  [ -d "build/$NAME-warm.xcresult" ] || run "$NAME-warm" GenMagicTests/PaidClipTests/testWarmUp || echo "the warm-up did not pass"
+  AGAIN=(-retry-tests-on-failure -test-iterations 2)
+  run "$NAME" "${UI[@]}" || { STATUS=1; grep -E "error:|Failure Reason|Underlying Error|Testing failed" test.log | tail -8 | cut -c1-400; }
   xcrun xcresulttool export attachments --path "build/$NAME.xcresult" --output-path "build/$NAME" > /dev/null || true
   (cd "build/$NAME" && python3 - <<'P'
 import json, os
