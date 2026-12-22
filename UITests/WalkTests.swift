@@ -39,8 +39,9 @@ final class WalkTests: XCTestCase {
 
     /// First open, permission, the free picture, and the payment a clip from it asks for. In this process Apple's test
     /// shop does not answer the app: the payment goes to Apple's sandbox, whose sign-in is cancelled here. That a paid
-    /// one goes through to the finished clip is shown inside the app (Tests/PaidClipTests.swift).
-    func testFirstOpenToPayment() throws {
+    /// one goes through to the finished clip is shown inside the app (Tests/PaidClipTests.swift). Runs last (its name):
+    /// the sheet it leaves behind takes the keyboard from the tests after it.
+    func testZFirstOpenToPayment() throws {
         try start()
         let idea = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'idea-'")).firstMatch
         XCTAssertTrue(idea.waitForExistence(timeout: 40))
@@ -58,7 +59,8 @@ final class WalkTests: XCTestCase {
         tap("make-it-move", "the clip is offered on the picture")
         keep("05-paying", after: 12)
         let cancel = springboard.buttons["Cancel"].firstMatch
-        if cancel.waitForExistence(timeout: 20) {
+        // While Apple's sheet is up the app itself answers no question of the test, so only the sheet is asked.
+        if cancel.waitForExistence(timeout: 120) {
             cancel.tap()
             see("make-it-move", 60, "a payment that was cancelled leaves the picture as it was")
             keep("06-cancelled", after: 2)
