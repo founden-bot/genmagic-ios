@@ -11,9 +11,9 @@ struct GenMagicApp: App {
                 .environment(studio)
                 .tint(.brand)
                 .preferredColorScheme(.light)
-                .task { await studio.start() }
+                .task { if !Walk.within { await studio.start() } }
                 .onChange(of: phase) { _, now in
-                    if now == .active { Task { await studio.shop.claimWaiting(); await studio.refresh() } }
+                    if now == .active && !Walk.within { Task { await studio.shop.claimWaiting(); await studio.refresh() } }
                 }
         }
     }

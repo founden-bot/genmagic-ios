@@ -47,6 +47,18 @@ targets:
         UIUserInterfaceStyle: Light
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  GenMagicTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/PaidClipTests.swift
+      - path: Tests/GenMagic.storekit
+        buildPhase: resources
+    dependencies: [{ target: GenMagic }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: co.genmagic.app.tests
+        GENERATE_INFOPLIST_FILE: YES
   GenMagicUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -62,9 +74,9 @@ targets:
         TEST_TARGET_NAME: GenMagic
 schemes:
   GenMagic:
-    build: { targets: { GenMagic: all, GenMagicUITests: [test] } }
+    build: { targets: { GenMagic: all, GenMagicTests: [test], GenMagicUITests: [test] } }
     run: { config: Debug, storeKitConfiguration: Tests/GenMagic.storekit }
     test:
       config: Debug
-      targets: [GenMagicUITests]
+      targets: [GenMagicTests, GenMagicUITests]
     archive: { config: Release }

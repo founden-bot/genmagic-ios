@@ -60,8 +60,10 @@ enum Walk {
     static let photo = set("GENMAGIC_PHOTO")
     static let storePictures = ProcessInfo.processInfo.arguments.contains("-storePictures")
     static let tab = ProcessInfo.processInfo.arguments.contains("-openMine") ? 1 : 0
+    /// Tests/PaidClipTests.swift runs inside the app and starts it itself, once Apple's test shop is open.
+    static let within = NSClassFromString("XCTestCase") != nil
     #else
     static let secret: String? = nil, phone: String? = nil, photo: String? = nil
-    static let storePictures = false, tab = 0
+    static let storePictures = false, tab = 0, within = false
     #endif
 }

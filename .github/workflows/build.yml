@@ -6,6 +6,9 @@ on:
       walk: { description: "The walk from first open to a paid clip (one real clip on the live server)", type: boolean, default: true }
       pictures: { description: "The App Store pictures", type: boolean, default: true }
       runner: { description: "Mac image (Apple-chip runners were scarce on 22 Dec 2026)", default: macos-26-intel }
+      tests: { description: "What the walk runs (scripts/walk.sh)", default: paid testFirstOpenToPayment testRefusedBeforePaying testSave }
+      xcode: { description: "Another Xcode than the newest, such as 26.3", default: "" }
+      ios: { description: "Another iPhone simulator than the newest, such as 26.2", default: "" }
 permissions:
   contents: write
 env:
@@ -40,14 +43,17 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/select-xcode.sh "${{ inputs.xcode }}"
       - run: ./scripts/get-xcodegen.sh
       - run: xcodegen generate
       - env:
           TEST_RUNNER_GENMAGIC_TEST: ${{ secrets.IOS_TEST_SECRET }}
-        run: ./scripts/walk.sh walk testFirstOpenToPaidClip testRefusedBeforePaying
+          TEST_RUNNER_GENMAGIC_PHONE: ${{ secrets.IOS_SAMPLE_PHONE }}
+          IOS: ${{ inputs.ios }}
+          TESTS: ${{ inputs.tests }}
+        run: ./scripts/walk.sh walk $TESTS
       - if: always()
-        run: ./scripts/release.sh build/walk/*.png
+        run: shopt -s nullglob; ./scripts/release.sh build/walk/*.png build/walk/*.jpg
   pictures:
     if: inputs.pictures
     runs-on: ${{ inputs.runner }}
