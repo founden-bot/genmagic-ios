@@ -37,7 +37,9 @@ for t in "$@"; do
     (while :; do xcrun simctl io "$DEVICE" screenshot --type=jpeg "build/$NAME/live-$(date -u +%H%M%S).jpg" > /dev/null 2>&1; sleep 9; done) & CAMERA=$!
     # A new phone, so not the one that holds the sample clips.
     PHONE=${TEST_RUNNER_GENMAGIC_PHONE:-}; unset TEST_RUNNER_GENMAGIC_PHONE
-    run "$NAME-paid" GenMagicTests/PaidClipTests/testFreePictureThenPaidClip GenMagicTests/PaidClipTests/testCutOffPurchaseComesBack || STATUS=1
+    run "$NAME-paid" GenMagicTests/PaidClipTests/testFreePictureThenPaidClip || STATUS=1
+    # A process of its own: the app keeps one identity for as long as it runs.
+    run "$NAME-cut" GenMagicTests/PaidClipTests/testCutOffPurchaseComesBack || STATUS=1
     kill $CAMERA; export TEST_RUNNER_GENMAGIC_PHONE=$PHONE
   else UI+=("GenMagicUITests/WalkTests/$t"); fi
 done
