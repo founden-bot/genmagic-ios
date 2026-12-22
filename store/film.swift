@@ -1,4 +1,4 @@
-// film.swift <in> <out|-> <start s> <end s> [x w]: the phone's own width out of a square film, cut to the part wanted. Without
+// film.swift <in> <out|-> <start s> <end s> [x w]: the phone's own width out of a square film, at half its size, cut to the part wanted. Without
 // x and w it finds them: the columns that are not black in ten frames.
 import AVFoundation
 import CoreImage
@@ -21,16 +21,17 @@ Task {
         }
         x = Double(lo); w = Double(hi - lo + 1)
     }
-    x = (x / 2).rounded(.up) * 2; w = (w / 2).rounded(.down) * 2
+    x = (x / 4).rounded(.up) * 4; w = (w / 4).rounded(.down) * 4
     print("phone at", x, "width", w)
     if a[2] == "-" { sem.signal(); return }
-    let comp = AVMutableVideoComposition(); comp.renderSize = CGSize(width: w, height: size.height); comp.frameDuration = CMTime(value: 1, timescale: 30)
+    let comp = AVMutableVideoComposition(); comp.renderSize = CGSize(width: w / 2, height: size.height / 2); comp.frameDuration = CMTime(value: 1, timescale: 30)
     let one = AVMutableVideoCompositionInstruction(); one.timeRange = CMTimeRange(start: .zero, duration: try await asset.load(.duration))
-    let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: track); layer.setTransform(CGAffineTransform(translationX: -x, y: 0), at: .zero)
+    let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: track); layer.setTransform(CGAffineTransform(translationX: -x, y: 0).concatenating(CGAffineTransform(scaleX: 0.5, y: 0.5)), at: .zero)
     one.layerInstructions = [layer]; comp.instructions = [one]
     let e = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality)!
     e.videoComposition = comp; e.timeRange = CMTimeRange(start: CMTime(seconds: Double(a[3])!, preferredTimescale: 600), end: CMTime(seconds: Double(a[4])!, preferredTimescale: 600))
     try? FileManager.default.removeItem(atPath: a[2])
+    e.fileLengthLimit = 40_000_000
     e.outputURL = URL(fileURLWithPath: a[2]); e.outputFileType = .mp4
     await e.export(); print("export", e.status.rawValue, e.error.map { "\($0)" } ?? ""); sem.signal()
 }
