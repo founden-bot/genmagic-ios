@@ -218,14 +218,14 @@ struct IdeaCard: View {
     var chosen: Bool
     @State private var seen = false
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            if let poster = idea.poster, let image = UIImage(contentsOfFile: poster.path) { Image(uiImage: image).resizable().scaledToFill() } else { Color.card }
-            if let clip = idea.clip { LoopingClip(url: clip, playing: seen) }
-            LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom)
-            Text(LocalizedStringKey(idea.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).padding(12).multilineTextAlignment(.leading)
-        }
-        .frame(width: 160, height: 240)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // The card has its own size and the picture lies over it: a picture that fills would otherwise push the words out.
+        Color.card
+            .frame(width: 160, height: 240)
+            .overlay { if let poster = idea.poster, let image = UIImage(contentsOfFile: poster.path) { Image(uiImage: image).resizable().scaledToFill() } }
+            .overlay { if let clip = idea.clip { LoopingClip(url: clip, playing: seen) } }
+            .overlay { LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom) }
+            .overlay(alignment: .bottomLeading) { Text(LocalizedStringKey(idea.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).multilineTextAlignment(.leading).padding(12) }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(chosen ? Color.brand : .clear, lineWidth: 3) }
         .onAppear { seen = true }
         .onDisappear { seen = false }

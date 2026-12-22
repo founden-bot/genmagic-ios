@@ -139,6 +139,9 @@ final class Studio {
         let g = AVAssetImageGenerator(asset: asset)
         g.appliesPreferredTrackTransform = true
         g.maximumSize = CGSize(width: side, height: side)
+        // The moment itself: left alone it hands back the nearest key frame, which for a short clip is often the first one.
+        g.requestedTimeToleranceBefore = CMTime(seconds: 0.2, preferredTimescale: 600)
+        g.requestedTimeToleranceAfter = CMTime(seconds: 0.2, preferredTimescale: 600)
         var out: [UIImage] = []
         for i in 0 ..< count {
             let at = CMTime(seconds: length * (Double(i) + 0.5) / Double(count), preferredTimescale: 600)
