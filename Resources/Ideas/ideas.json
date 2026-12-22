@@ -1,1 +1,32 @@
-[]
+[
+ {
+  "id": "corgi-wave",
+  "title": "A corgi surfs",
+  "prompt": "A corgi in a yellow life vest surfs a glassy turquoise wave at sunset, ears flapping, spray catching the golden light. The camera glides beside it at water level. Sound of surf, wind and one happy bark.",
+  "shape": "9:16"
+ },
+ {
+  "id": "tiny-bakery",
+  "title": "A bakery run by mice",
+  "prompt": "A tiny bakery on a rainy windowsill, run by mice in flour-dusted aprons. One mouse slides a tray of glowing croissants out of a thimble-sized oven and wipes its forehead. Close-up, warm light, soft rain and quiet clinking.",
+  "shape": "9:16"
+ },
+ {
+  "id": "cat-beat",
+  "title": "A cat on the beat",
+  "prompt": "A ginger cat in round sunglasses sits on a green velvet sofa and nods to the beat while a vinyl record spins beside it, disco light moving over the wall. Funky bass line.",
+  "shape": "9:16"
+ },
+ {
+  "id": "cloud-whale",
+  "title": "A whale in the clouds",
+  "prompt": "A huge whale swims slowly through pink evening clouds above a sleeping seaside town, its shadow passing over the rooftops while lanterns light up one by one. Deep whale song and wind.",
+  "shape": "9:16"
+ },
+ {
+  "id": "paper-city",
+  "title": "A city of paper",
+  "prompt": "A city of folded white paper unfolds street by street at dawn, a paper train glides over a bridge, and the camera flies slowly between the towers. Rustling paper and a soft piano.",
+  "shape": "9:16"
+ }
+]
