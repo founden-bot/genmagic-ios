@@ -247,7 +247,7 @@ struct ConsentView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Before your words leave this phone").font(.title2.weight(.bold)).fixedSize(horizontal: false, vertical: true)
                     line("sparkles", "Made by Meta's AI models", "Your words, and a photo if you add one, are sent to GenMagic and from there to AI models made by Meta, run by Meta or by a company that hosts them.")
-                    line("checkmark.shield", "Checked before and after", "An AI check reads your request before it is sent on, and looks at the result before you see it. Intimate pictures of real people, anything sexual with minors, and cruelty are refused and deleted.")
+                    line("checkmark.shield", "Checked by Anthropic's AI", "Claude, an AI model by Anthropic, reads your request and your photo before anything is made, and looks at the result before you see it. Intimate pictures of real people, anything sexual with minors, and cruelty are refused and deleted.")
                     line("person.crop.circle.badge.questionmark", "No account, no name", "What you make is kept under a random ID of this phone. You can delete all of it under Help.")
                     line("hand.raised", "Use photos you may use", "Ask people before you use a photo of them.")
                     HStack(spacing: 18) {

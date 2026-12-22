@@ -35,8 +35,8 @@
 "Before your words leave this phone" = "Antes que suas palavras saiam deste telefone";
 "Made by Meta's AI models" = "Criado por modelos de IA da Meta";
 "Your words, and a photo if you add one, are sent to GenMagic and from there to AI models made by Meta, run by Meta or by a company that hosts them." = "Suas palavras, e uma foto se você adicionar, são enviadas ao GenMagic e de lá a modelos de IA da Meta, operados pela Meta ou por uma empresa que os hospeda.";
-"Checked before and after" = "Verificado antes e depois";
-"An AI check reads your request before it is sent on, and looks at the result before you see it. Intimate pictures of real people, anything sexual with minors, and cruelty are refused and deleted." = "Uma verificação com IA lê seu pedido antes do envio e olha o resultado antes de você. Imagens íntimas de pessoas reais, qualquer conteúdo sexual com menores e crueldade são recusados e apagados.";
+"Checked by Anthropic's AI" = "Verificado pela IA da Anthropic";
+"Claude, an AI model by Anthropic, reads your request and your photo before anything is made, and looks at the result before you see it. Intimate pictures of real people, anything sexual with minors, and cruelty are refused and deleted." = "Claude, um modelo de IA da Anthropic, lê seu pedido e sua foto antes de criar qualquer coisa e olha o resultado antes de você. Imagens íntimas de pessoas reais, qualquer conteúdo sexual com menores e crueldade são recusados e apagados.";
 "No account, no name" = "Sem conta, sem nome";
 "What you make is kept under a random ID of this phone. You can delete all of it under Help." = "O que você cria fica guardado com um ID aleatório deste telefone. Você pode apagar tudo em Ajuda.";
 "Use photos you may use" = "Use fotos que você pode usar";
