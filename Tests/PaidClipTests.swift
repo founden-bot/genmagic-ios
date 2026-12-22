@@ -27,6 +27,34 @@ final class PaidClipTests: XCTestCase {
         XCTAssertTrue(store.allTransactions().isEmpty)
     }
 
+    /// Which way of paying Apple's test shop answers here, each given 40 seconds. Nothing reaches GenMagic's server.
+    func testWaysToPay() async throws {
+        let store = try shop()
+        let found = try await Product.products(for: [Offer.clips[0].id])
+        let product = try XCTUnwrap(found.first)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let till = Till(), window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Counter(till: till))
+        window.makeKeyAndVisible()
+        try await Task.sleep(for: .seconds(2))
+        print("PAY scene \(scene.activationState.rawValue), within \(Walk.within), can pay \(AppStore.canMakePayments)")
+        let owner = UUID()
+        await answer("session.buyProduct") { let r = try await store.buyProduct(identifier: product.id, options: [.appAccountToken(owner)]); return "\(r.id)" }
+        await answer("product.purchase") { let r = try await product.purchase(options: [.appAccountToken(owner)]); return "\(r)" }
+        if #available(iOS 18.2, *) { await answer("purchase(confirmIn: controller)") { let r = try await product.purchase(confirmIn: window.rootViewController!, options: [.appAccountToken(owner)]); return "\(r)" } }
+        let action = try XCTUnwrap(till.purchase)
+        await answer("PurchaseAction") { let r = try await action(product, options: [.appAccountToken(owner)]); return "\(r)" }
+        print("PAY recorded \(store.allTransactions().count)")
+    }
+    private func answer(_ way: String, _ pay: @escaping @MainActor () async throws -> String) async {
+        let from = Date(), done = expectation(description: way)
+        let t = Task { @MainActor in
+            do { let r = try await pay(); print("PAY \(way): \(r.prefix(300)) after \(Int(Date().timeIntervalSince(from))) s") } catch { print("PAY \(way): error \(error)") }
+            done.fulfill()
+        }
+        if await XCTWaiter.fulfillment(of: [done], timeout: 40) != .completed { print("PAY \(way): no answer in 40 s"); t.cancel() }
+    }
+
     func testFreePictureThenPaidClip() async throws {
         continueAfterFailure = false
         let store = try shop()
@@ -52,7 +80,10 @@ final class PaidClipTests: XCTestCase {
         let file = try await API.file(picture)
         let image = try XCTUnwrap(UIImage(contentsOfFile: file.path))
         let clip = Offer.clips[0]
-        await studio.make(MakeRequest(kind: .video, prompt: idea.prompt, image: image.sendable(), shape: .nearest(to: image.size), offer: clip), purchase: purchase)
+        let request = MakeRequest(kind: .video, prompt: idea.prompt, image: image.sendable(), shape: .nearest(to: image.size), offer: clip)
+        let started = expectation(description: "paid and started")
+        Task { @MainActor in await studio.make(request, purchase: purchase); started.fulfill() }
+        if await XCTWaiter.fulfillment(of: [started], timeout: 240) != .completed { throw Stuck(what: "the payment has no answer (\(studio.busy ?? "nothing"), \(store.allTransactions().count) recorded)") }
         if let p = studio.problem { throw Stuck(what: "the payment: \(p)") }
         let paid = store.allTransactions()
         XCTAssertEqual(paid.map(\.productIdentifier), [clip.id], "one purchase of one clip, and only one")
@@ -97,6 +128,15 @@ final class PaidClipTests: XCTestCase {
 
 /// Holds the payment a button on the screen would use.
 @MainActor private final class Till { var purchase: PurchaseAction? }
+
+private struct Counter: View {
+    let till: Till
+    @Environment(\.purchase) private var purchase
+    var body: some View {
+        let _ = till.purchase = purchase
+        Text("Paying").font(.largeTitle)
+    }
+}
 
 private struct Stage: View {
     let till: Till

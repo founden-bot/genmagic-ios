@@ -17,6 +17,7 @@ final class WalkTests: XCTestCase {
         let own = ProcessInfo.processInfo.environment
         app = XCUIApplication()
         app.launchArguments = arguments
+        app.launchEnvironment["GENMAGIC_UI"] = "1"
         app.launchEnvironment["GENMAGIC_TEST"] = try XCTUnwrap(own["GENMAGIC_TEST"], "the walk's secret")
         if phone { app.launchEnvironment["GENMAGIC_PHONE"] = try XCTUnwrap(own["GENMAGIC_PHONE"], "the sample phone") }
         if let photo { app.launchEnvironment["GENMAGIC_PHOTO"] = photo }

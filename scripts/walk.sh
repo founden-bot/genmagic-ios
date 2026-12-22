@@ -25,12 +25,16 @@ run() { # run <result name> <target/class/test>...
   local result=$1; shift
   local only=(); for t in "$@"; do only+=("-only-testing:$t"); done
   xcodebuild test-without-building -project GenMagic.xcodeproj -scheme GenMagic -derivedDataPath build/derived -destination "id=$DEVICE" \
-    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "build/$result.xcresult" >> test.log 2>&1
+    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "build/$result.xcresult" 2>&1 | tee -a test.log | grep --line-buffered -E "Test Case|error:|PAY |PAID CLIP|\*\* TEST"
 }
 STATUS=0
 UI=()
 for t in "$@"; do
-  if [ "$t" = paid ]; then
+  if [ "$t" = ways ]; then
+    run "$NAME-warm" GenMagicTests/PaidClipTests/testWarmUp || true
+    (sleep 12; xcrun simctl io "$DEVICE" screenshot --type=jpeg "build/$NAME/ways-a.jpg"; sleep 40; xcrun simctl io "$DEVICE" screenshot --type=jpeg "build/$NAME/ways-b.jpg") > /dev/null 2>&1 &
+    run "$NAME-ways" GenMagicTests/PaidClipTests/testWaysToPay || STATUS=1
+  elif [ "$t" = paid ]; then
     # A run of its own that opens the test shop and buys nothing: the first process after an install may still send a
     # payment to Apple's sandbox, which asks for a sign-in and never comes back (flutter/packages pull 13661).
     run "$NAME-warm" GenMagicTests/PaidClipTests/testWarmUp || echo "the warm-up did not pass"
@@ -55,7 +59,6 @@ for t in json.load(open("manifest.json")):
 P
   )
 fi
-grep -E "Test Case|error:|PAID CLIP|\*\* TEST" test.log | sort -u | head -50
-[ $STATUS = 0 ] || xcrun simctl spawn "$DEVICE" log show --last 12m --predicate 'process == "storekitd"' --style compact 2>/dev/null | grep -iE "purchase|octane|xcode|dialog|authenticat" | cut -c1-400 | tail -40
+[ $STATUS = 0 ] || perl -e 'alarm shift; exec @ARGV' 90 xcrun simctl spawn "$DEVICE" log show --last 6m --predicate 'process == "storekitd"' --style compact 2>/dev/null | grep -iE "purchase|octane|xcode|dialog|authenticat" | cut -c1-400 | tail -40
 ls "build/$NAME"
 exit $STATUS
