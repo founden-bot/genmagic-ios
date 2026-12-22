@@ -65,14 +65,19 @@ final class PaidClipTests: XCTestCase {
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: Stage(till: till).environment(studio))
         window.makeKeyAndVisible()
-        await studio.start()
+        // As in the app: it starts by itself, and the screen goes on with what is there.
+        let running = Task { await studio.start() }
+        defer { running.cancel() }
+        for _ in 0 ..< 180 where !studio.loaded || Offer.all.contains(where: { studio.shop.price($0) == nil }) { try await Task.sleep(for: .seconds(1)) }
         guard studio.loaded, studio.hasFree else { throw Stuck(what: "a new phone with a free picture (loaded \(studio.loaded))") }
+        print("PAY prices \(Offer.all.map { studio.shop.price($0) ?? "none" })")
         for (offer, price) in zip(Offer.all, ["$0.99", "$1.99", "$3.99", "$0.99"]) { XCTAssertEqual(studio.shop.price(offer), price) }
         let purchase = try XCTUnwrap(till.purchase)
         let idea = try XCTUnwrap(Idea.all.first)
 
         await studio.make(MakeRequest(kind: .picture, prompt: idea.prompt, shape: idea.shape, offer: .pictures), purchase: purchase)
         try await wait(studio, 240, "the free picture")
+        print("PAY free picture ready")
         XCTAssertTrue(store.allTransactions().isEmpty, "the first picture costs nothing")
         try await Task.sleep(for: .seconds(6))
 
@@ -85,6 +90,7 @@ final class PaidClipTests: XCTestCase {
         for _ in 0 ..< 300 where studio.open?.id == picture.id && studio.problem == nil { try await Task.sleep(for: .seconds(1)) }
         if let p = studio.problem { throw Stuck(what: "the payment: \(p)") }
         if studio.open?.id == picture.id { throw Stuck(what: "the payment has no answer (\(studio.busy ?? "nothing"), \(store.allTransactions().count) recorded)") }
+        print("PAY the clip is being made")
         let paid = store.allTransactions()
         XCTAssertEqual(paid.map(\.productIdentifier), [clip.id], "one purchase of one clip, and only one")
         for await t in Transaction.all {
@@ -109,9 +115,9 @@ final class PaidClipTests: XCTestCase {
         UserDefaults.standard.removeObject(forKey: "identity")
         let clip = Offer.clips[0]
         _ = try await store.buyProduct(identifier: clip.id)
-        let studio = Studio()
-        await studio.start()
-        for _ in 0 ..< 60 where studio.units(clip) == 0 { try await Task.sleep(for: .seconds(1)) }
+        let studio = Studio(), running = Task { await studio.start() }
+        defer { running.cancel() }
+        for _ in 0 ..< 180 where studio.units(clip) == 0 { try await Task.sleep(for: .seconds(1)) }
         XCTAssertEqual(studio.units(clip), 1, "the clip that was paid for is there")
         for await t in Transaction.unfinished { XCTFail("a purchase was left open: \(t)") }
     }

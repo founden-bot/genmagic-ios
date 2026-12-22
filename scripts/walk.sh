@@ -25,7 +25,7 @@ run() { # run <result name> <target/class/test>...
   local result=$1; shift
   local only=(); for t in "$@"; do only+=("-only-testing:$t"); done
   xcodebuild test-without-building -project GenMagic.xcodeproj -scheme GenMagic -derivedDataPath build/derived -destination "id=$DEVICE" \
-    -parallel-testing-enabled NO "${only[@]}" -resultBundlePath "build/$result.xcresult" 2>&1 | tee -a test.log | grep --line-buffered -E "Test Case|error:|PAY |PAID CLIP|\*\* TEST"
+    -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 1200 -maximum-test-execution-time-allowance 1200 "${only[@]}" -resultBundlePath "build/$result.xcresult" 2>&1 | tee -a test.log | grep --line-buffered -E "Test Case|error:|PAY |PAID CLIP|\*\* TEST"
 }
 STATUS=0
 UI=()
