@@ -77,17 +77,19 @@ final class PaidClipTests: XCTestCase {
         try await Task.sleep(for: .seconds(6))
 
         let picture = try XCTUnwrap(studio.open)
-        let file = try await API.file(picture)
-        let image = try XCTUnwrap(UIImage(contentsOfFile: file.path))
         let clip = Offer.clips[0]
-        let request = MakeRequest(kind: .video, prompt: idea.prompt, image: image.sendable(), shape: .nearest(to: image.size), offer: clip)
-        let started = expectation(description: "paid and started")
-        Task { @MainActor in await studio.make(request, purchase: purchase); started.fulfill() }
-        if await XCTWaiter.fulfillment(of: [started], timeout: 240) != .completed { throw Stuck(what: "the payment has no answer (\(studio.busy ?? "nothing"), \(store.allTransactions().count) recorded)") }
+        // "Make it move, $0.99" on the picture's own screen. The test shop's first payment takes over a minute; asked for
+        // from a screen that lies under another one, it never answers.
+        let button = try XCTUnwrap(Walk.buttons["make-it-move"], "the clip is offered on the picture")
+        button()
+        for _ in 0 ..< 300 where studio.open?.id == picture.id && studio.problem == nil { try await Task.sleep(for: .seconds(1)) }
         if let p = studio.problem { throw Stuck(what: "the payment: \(p)") }
+        if studio.open?.id == picture.id { throw Stuck(what: "the payment has no answer (\(studio.busy ?? "nothing"), \(store.allTransactions().count) recorded)") }
         let paid = store.allTransactions()
         XCTAssertEqual(paid.map(\.productIdentifier), [clip.id], "one purchase of one clip, and only one")
-        XCTAssertNotEqual(studio.open?.id, picture.id, "the clip is being made")
+        for await t in Transaction.all {
+            if case .verified(let v) = t { print("PAY \(v.productID) \(v.id): signature verified by the phone, for this phone \(v.appAccountToken == Identity.current.id)") } else { print("PAY signature NOT verified by the phone") }
+        }
         try await wait(studio, 900, "the paid clip")
         let made = try await API.file(XCTUnwrap(studio.open))
         let asset = AVURLAsset(url: made)

@@ -1,5 +1,6 @@
 import Foundation
 import Security
+import SwiftUI
 
 /// Who this phone is to GenMagic: a random ID and a secret, made here once and kept in the keychain, so what was paid
 /// for is still there after the app is deleted and installed again. There is no account and no name behind it.
@@ -61,9 +62,22 @@ enum Walk {
     static let storePictures = ProcessInfo.processInfo.arguments.contains("-storePictures")
     static let tab = ProcessInfo.processInfo.arguments.contains("-openMine") ? 1 : 0
     /// Tests/PaidClipTests.swift runs inside the app and starts it itself, once Apple's test shop is open.
-    static let within = set("XCTestConfigurationFilePath") != nil && set("GENMAGIC_UI") == nil
+    static let within = ["XCTestConfigurationFilePath", "XCTestBundlePath", "XCTestSessionIdentifier"].contains { ProcessInfo.processInfo.environment[$0] != nil } && set("GENMAGIC_UI") == nil
+    /// The screen's own buttons, for a test that runs inside the app and cannot touch the glass.
+    @MainActor static var buttons: [String: () -> Void] = [:]
     #else
     static let secret: String? = nil, phone: String? = nil, photo: String? = nil
     static let storePictures = false, tab = 0, within = false
     #endif
+}
+
+extension View {
+    /// Lets a test inside the app press this button (debug builds only).
+    func pressable(_ name: String, _ action: @escaping () -> Void) -> some View {
+        #if DEBUG
+        onAppear { Walk.buttons[name] = action }
+        #else
+        self
+        #endif
+    }
 }

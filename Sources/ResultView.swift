@@ -133,7 +133,7 @@ struct ResultView: View {
                 HStack(spacing: 10) { Mark(spins: true).frame(width: 26); Text(busy).font(.headline) }.frame(minHeight: 54)
             } else {
                 Button(studio.units(offer) > 0 ? said("Make it move, already paid") : studio.shop.price(offer).map { said("Make it move, \($0)") } ?? said("Make it move")) { animate(make) }
-                    .buttonStyle(BigButton()).disabled(file == nil).accessibilityIdentifier("make-it-move")
+                    .buttonStyle(BigButton()).disabled(file == nil).accessibilityIdentifier("make-it-move").pressable("make-it-move") { animate(make) }
             }
             Text(Walk.storePictures ? "Made with sound, in a few minutes." : "One payment for one clip, with sound. Nothing renews.").font(.footnote).foregroundStyle(.secondary)
         }
