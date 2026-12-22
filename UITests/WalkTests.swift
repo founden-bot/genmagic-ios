@@ -36,6 +36,12 @@ final class WalkTests: XCTestCase {
     }
     private func tap(_ id: String, _ why: String) { see(id, 30, why); any(id).tap() }
 
+    /// Opens the shop once and buys nothing (scripts/walk.sh says why).
+    func testWarmUp() throws {
+        try start(["-agreed", "Meta-1"])
+        XCTAssertTrue(app.staticTexts["$0.99"].firstMatch.waitForExistence(timeout: 60), "the App Store's prices load")
+    }
+
     /// One free picture and one real clip.
     func testFirstOpenToPaidClip() throws {
         try start()
@@ -54,6 +60,7 @@ final class WalkTests: XCTestCase {
         keep("04-free-picture", after: 3)
         tap("make-it-move", "the clip is offered on the picture")
         keep("05-paying", after: 2)
+        keep("05-paying-later", after: 12)
         see("clip-ready", 900, "the paid clip")
         XCTAssertEqual(store.allTransactions().count, 1, "one purchase, and only one")
         keep("06-clip", after: 4)
