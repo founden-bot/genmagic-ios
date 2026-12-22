@@ -70,6 +70,19 @@ final class PaidClipTests: XCTestCase {
         try await Task.sleep(for: .seconds(14))
     }
 
+    /// Paid, but the app never heard of it (the phone died, the connection was gone): it is there at the next start.
+    func testCutOffPurchaseComesBack() async throws {
+        let store = try shop()
+        UserDefaults.standard.removeObject(forKey: "identity")
+        let clip = Offer.clips[0]
+        _ = try await store.buyProduct(identifier: clip.id)
+        let studio = Studio()
+        await studio.start()
+        for _ in 0 ..< 60 where studio.units(clip) == 0 { try await Task.sleep(for: .seconds(1)) }
+        XCTAssertEqual(studio.units(clip), 1, "the clip that was paid for is there")
+        for await t in Transaction.unfinished { XCTFail("a purchase was left open: \(t)") }
+    }
+
     private func wait(_ studio: Studio, _ seconds: Int, _ what: String) async throws {
         for _ in 0 ..< seconds {
             if studio.open?.ready == true { return }
