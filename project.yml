@@ -8,7 +8,6 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
-    TARGETED_DEVICE_FAMILY: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     CODE_SIGNING_ALLOWED: NO
     SWIFT_EMIT_LOC_STRINGS: NO
@@ -27,6 +26,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.genmagic.app
         PRODUCT_NAME: GenMagic
+        # On the target: XcodeGen gives every iPhone app target "1,2" (iPad too), which wins over the project's setting.
+        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         DEBUG_INFORMATION_FORMAT: dwarf-with-dsym

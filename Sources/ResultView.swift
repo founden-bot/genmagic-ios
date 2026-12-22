@@ -175,7 +175,7 @@ struct ReportView: View {
                 }
                 Section("Anything to add?") { TextField("Optional", text: $more, axis: .vertical).lineLimit(2 ... 5) }
                 if !state.isEmpty { Text(state).foregroundStyle(.secondary) }
-                Section { Button("Send") { send() }.disabled(why == nil) } footer: { Text("A person at GenMagic looks at every report. You can also write to hello@genmagic.co.") }
+                Section { Button("Send") { send() }.disabled(why == nil) } footer: { Text("We look at every report. You can also write to hello@genmagic.co.") }
             }
             .navigationTitle("Report").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
