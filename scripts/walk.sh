@@ -35,8 +35,10 @@ for t in "$@"; do
     # payment to Apple's sandbox, which asks for a sign-in and never comes back (flutter/packages pull 13661).
     run "$NAME-warm" GenMagicTests/PaidClipTests/testWarmUp || echo "the warm-up did not pass"
     (while :; do xcrun simctl io "$DEVICE" screenshot --type=jpeg "build/$NAME/live-$(date -u +%H%M%S).jpg" > /dev/null 2>&1; sleep 9; done) & CAMERA=$!
+    # A new phone, so not the one that holds the sample clips.
+    PHONE=${TEST_RUNNER_GENMAGIC_PHONE:-}; unset TEST_RUNNER_GENMAGIC_PHONE
     run "$NAME-paid" GenMagicTests/PaidClipTests/testFreePictureThenPaidClip || STATUS=1
-    kill $CAMERA
+    kill $CAMERA; export TEST_RUNNER_GENMAGIC_PHONE=$PHONE
   else UI+=("GenMagicUITests/WalkTests/$t"); fi
 done
 if [ ${#UI[@]} -gt 0 ]; then

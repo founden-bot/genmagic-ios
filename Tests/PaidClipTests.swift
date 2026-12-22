@@ -38,8 +38,7 @@ final class PaidClipTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: Stage(till: till).environment(studio))
         window.makeKeyAndVisible()
         await studio.start()
-        XCTAssertTrue(studio.loaded, "the server knows the phone")
-        XCTAssertTrue(studio.hasFree, "a new phone has a free picture")
+        guard studio.loaded, studio.hasFree else { throw Stuck(what: "a new phone with a free picture (loaded \(studio.loaded))") }
         for (offer, price) in zip(Offer.all, ["$0.99", "$1.99", "$3.99", "$0.99"]) { XCTAssertEqual(studio.shop.price(offer), price) }
         let purchase = try XCTUnwrap(till.purchase)
         let idea = try XCTUnwrap(Idea.all.first)
@@ -54,7 +53,7 @@ final class PaidClipTests: XCTestCase {
         let image = try XCTUnwrap(UIImage(contentsOfFile: file.path))
         let clip = Offer.clips[0]
         await studio.make(MakeRequest(kind: .video, prompt: idea.prompt, image: image.sendable(), shape: .nearest(to: image.size), offer: clip), purchase: purchase)
-        XCTAssertNil(studio.problem)
+        if let p = studio.problem { throw Stuck(what: "the payment: \(p)") }
         let paid = store.allTransactions()
         XCTAssertEqual(paid.map(\.productIdentifier), [clip.id], "one purchase of one clip, and only one")
         XCTAssertNotEqual(studio.open?.id, picture.id, "the clip is being made")
