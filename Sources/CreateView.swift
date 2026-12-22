@@ -57,7 +57,7 @@ struct CreateView: View {
                     if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
                         photo = image
                         kind = .video
-                    } else { studio.problem = "That photo could not be opened. Pick another one." }
+                    } else { studio.problem = said("That photo could not be opened. Pick another one.") }
                     picked = nil
                 }
             }
@@ -137,7 +137,7 @@ struct CreateView: View {
                 Choice(on: offer == o) { offer = o } label: {
                     VStack(spacing: 4) {
                         Text(o.name).font(.subheadline)
-                        if let line = studio.units(o) > 0 ? "Paid" : studio.shop.price(o) { Text(line).font(.headline) }
+                        if let line = studio.units(o) > 0 ? said("Paid") : studio.shop.price(o) { Text(line).font(.headline) }
                     }
                     .frame(maxWidth: .infinity, minHeight: 64)
                 }
@@ -168,21 +168,21 @@ struct CreateView: View {
     }
 
     private var clipWords: String {
-        if studio.units(offer) > 0 { return "Make the clip, already paid" }
-        return studio.shop.price(offer).map { "Make the clip, \($0)" } ?? "Make the clip"
+        if studio.units(offer) > 0 { return said("Make the clip, already paid") }
+        return studio.shop.price(offer).map { said("Make the clip, \($0)") } ?? said("Make the clip")
     }
     private var pictureWords: String {
-        if Walk.storePictures { return "Make the picture" }
-        if freeFrame { return "Make the picture, free" }
+        if Walk.storePictures { return said("Make the picture") }
+        if freeFrame { return said("Make the picture, free") }
         let left = studio.units(.pictures)
-        if left > 0 { return "Make the picture, \(left) left" }
-        return studio.shop.price(.pictures).map { "Get 20 pictures, \($0)" } ?? "Get 20 pictures"
+        if left > 0 { return said("Make the picture, \(left) left") }
+        return studio.shop.price(.pictures).map { said("Get 20 pictures, \($0)") } ?? said("Get 20 pictures")
     }
     private var footnote: String {
-        if words.isEmpty { return "Write a line first, or tap an idea above." }
-        if Walk.storePictures { return "Made with sound, in a few minutes." }
-        if kind == .picture { return "Pictures are made from words. One payment, and nothing renews." }
-        return "One payment for one clip, with sound. Nothing renews."
+        if words.isEmpty { return said("Write a line first, or tap an idea above.") }
+        if Walk.storePictures { return said("Made with sound, in a few minutes.") }
+        if kind == .picture { return said("Pictures are made from words. One payment, and nothing renews.") }
+        return said("One payment for one clip, with sound. Nothing renews.")
     }
 
     private func press(_ k: Kind) {
@@ -222,7 +222,7 @@ struct IdeaCard: View {
             if let poster = idea.poster, let image = UIImage(contentsOfFile: poster.path) { Image(uiImage: image).resizable().scaledToFill() } else { Color.card }
             if let clip = idea.clip { LoopingClip(url: clip, playing: seen) }
             LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: .center, endPoint: .bottom)
-            Text(idea.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).padding(12).multilineTextAlignment(.leading)
+            Text(LocalizedStringKey(idea.title)).font(.subheadline.weight(.semibold)).foregroundStyle(.white).padding(12).multilineTextAlignment(.leading)
         }
         .frame(width: 160, height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -230,7 +230,7 @@ struct IdeaCard: View {
         .onAppear { seen = true }
         .onDisappear { seen = false }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(idea.title)
+        .accessibilityLabel(Text(LocalizedStringKey(idea.title)))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -269,7 +269,7 @@ struct ConsentView: View {
         .preferredColorScheme(.light)
     }
 
-    private func line(_ icon: String, _ title: String, _ words: String) -> some View {
+    private func line(_ icon: String, _ title: LocalizedStringKey, _ words: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon).font(.title3).frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {

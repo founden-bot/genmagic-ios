@@ -46,26 +46,26 @@ final class Studio {
         problem = nil
         defer { busy = nil }
         do {
-            busy = "Checking your idea"
+            busy = said("Checking your idea")
             var ticket = try await API.check(request)
             let free = request.kind == .picture && hasFree
             if !free && units(request.offer) == 0 {
-                busy = "Waiting for the App Store"
+                busy = said("Waiting for the App Store")
                 switch await shop.buy(request.offer, with: purchase) {
                 case .paid: break
                 case .cancelled: return
                 case .waiting:
-                    problem = "Your purchase waits for approval. Once it is approved, it is here for you to use."
+                    problem = said("Your purchase waits for approval. Once it is approved, it is here for you to use.")
                     return
                 case .paidNotAdded:
-                    problem = "Your payment went through and is safe. GenMagic adds it as soon as the connection is back."
+                    problem = said("Your payment went through and is safe. GenMagic adds it as soon as the connection is back.")
                     return
                 case .failed:
-                    problem = "The App Store could not take the payment. You were not charged."
+                    problem = said("The App Store could not take the payment. You were not charged.")
                     return
                 }
             }
-            busy = "Starting"
+            busy = said("Starting")
             requests[request.id.uuidString.lowercased()] = request
             let waiting = Make(id: request.id.uuidString.lowercased(), state: .making, product: request.offer.id, prompt: request.prompt)
             open = waiting
@@ -106,7 +106,7 @@ final class Studio {
                     misses = 0
                 } catch let e as APIError where e.code == "not_found" {
                     misses += 1
-                    if misses > 3 { drop(m.id); problem = "It did not start. What you paid for is still yours."; return }
+                    if misses > 3 { drop(m.id); problem = said("It did not start. What you paid for is still yours."); return }
                 } catch { misses += 1 }
                 keep(m)
                 if m.ready || m.state == .failed || m.state == .withheld { break }

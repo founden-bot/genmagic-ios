@@ -44,7 +44,7 @@ struct LibraryView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(m.prompt ?? "A clip")
+            .accessibilityLabel(m.prompt ?? said("A clip"))
             .accessibilityAddTraits(.isButton)
     }
 }

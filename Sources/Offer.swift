@@ -4,13 +4,13 @@ import SwiftUI
 struct Offer: Identifiable, Hashable {
     var id: String
     var seconds: Int?
-    var name: String
+    var name: String { seconds.map { said("\($0) seconds") } ?? said("20 pictures") }
     static let clips = [
-        Offer(id: "co.genmagic.app.clip8", seconds: 8, name: "8 seconds"),
-        Offer(id: "co.genmagic.app.clip15", seconds: 15, name: "15 seconds"),
-        Offer(id: "co.genmagic.app.clip30", seconds: 30, name: "30 seconds"),
+        Offer(id: "co.genmagic.app.clip8", seconds: 8),
+        Offer(id: "co.genmagic.app.clip15", seconds: 15),
+        Offer(id: "co.genmagic.app.clip30", seconds: 30),
     ]
-    static let pictures = Offer(id: "co.genmagic.app.pictures20", seconds: nil, name: "20 pictures")
+    static let pictures = Offer(id: "co.genmagic.app.pictures20", seconds: nil)
     static let all = clips + [pictures]
 }
 
@@ -21,7 +21,7 @@ enum Shape: String, CaseIterable, Codable {
     /// The three to choose from; a clip that starts from a photo takes the nearest of all five.
     static let choices: [Shape] = [.tall, .square, .wide]
     var ratio: CGFloat { switch self { case .tall: 9 / 16; case .portrait: 3 / 4; case .square: 1; case .landscape: 4 / 3; case .wide: 16 / 9 } }
-    var name: String { switch self { case .tall: "Tall"; case .portrait: "Portrait"; case .square: "Square"; case .landscape: "Landscape"; case .wide: "Wide" } }
+    var name: String { switch self { case .tall, .portrait: said("Tall"); case .square: said("Square"); case .landscape, .wide: said("Wide") } }
     static func nearest(to size: CGSize) -> Shape {
         let r = log(max(size.width, 1) / max(size.height, 1))
         return allCases.min { abs(log($0.ratio) - r) < abs(log($1.ratio) - r) } ?? .tall

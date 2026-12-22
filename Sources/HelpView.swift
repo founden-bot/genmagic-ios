@@ -3,7 +3,7 @@ import SwiftUI
 struct HelpView: View {
     @Environment(Studio.self) private var studio
     @State private var asking = false
-    @State private var said: String?
+    @State private var told: String?
     @State private var looking = false
 
     var body: some View {
@@ -16,7 +16,7 @@ struct HelpView: View {
                 }
                 Section("Purchases") {
                     ForEach(Offer.all) { o in
-                        if studio.units(o) > 0 { LabeledContent(o == .pictures ? "Pictures left" : "\(o.name), paid", value: "\(studio.units(o))") }
+                        if studio.units(o) > 0 { LabeledContent(o == .pictures ? said("Pictures left") : said("\(o.name), paid"), value: "\(studio.units(o))") }
                     }
                     Button(looking ? "Looking" : "Look for a missing purchase") { look() }.disabled(looking)
                 }
@@ -36,9 +36,9 @@ struct HelpView: View {
             }
             .navigationTitle("Help")
             .confirmationDialog("Delete every clip and picture this phone made, with its words? This cannot be undone. Clips you paid for and have not made yet stay yours.", isPresented: $asking, titleVisibility: .visible) {
-                Button("Delete everything", role: .destructive) { Task { if await studio.erase() { said = "Everything this phone made is deleted." } } }
+                Button("Delete everything", role: .destructive) { Task { if await studio.erase() { told = said("Everything this phone made is deleted.") } } }
             }
-            .alert("GenMagic", isPresented: Binding(get: { said != nil }, set: { if !$0 { said = nil } })) { Button("OK", role: .cancel) {} } message: { Text(said ?? "") }
+            .alert("GenMagic", isPresented: Binding(get: { told != nil }, set: { if !$0 { told = nil } })) { Button("OK", role: .cancel) {} } message: { Text(told ?? "") }
         }
     }
 
@@ -48,7 +48,7 @@ struct HelpView: View {
             let found = await studio.shop.claimWaiting()
             await studio.refresh()
             looking = false
-            said = found ? "Found it. It is ready to use." : "Every purchase on this phone has been added. If you miss one, write to us."
+            told = found ? said("Found it. It is ready to use.") : said("Every purchase on this phone has been added. If you miss one, write to us.")
         }
     }
 }

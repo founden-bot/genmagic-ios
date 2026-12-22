@@ -4,7 +4,7 @@
   asc.py listing              words (listing.json), category, age answers, rights, free app, where it is offered, notices address
   asc.py pictures <dir>       the framed PNGs of <dir>, sorted, in the 6.9" slot
   asc.py iap-picture <png>    the picture App Review sees beside each in-app purchase
-  asc.py review <phone>       contact and notes for App Review
+  asc.py review [phone]       notes for App Review, with the contact when a phone is given
   asc.py build <number>       that processed build on version 1.0
   asc.py submit               version 1.0 and the in-app purchases to App Review
   asc.py state                what Apple holds now
@@ -109,8 +109,11 @@ def iap_picture(path):
         return p["attributes"]["productId"]
     for p in purchases(): print("picture on", one(p), flush=True)
 
-def review(phone):
+def review(phone=None):
     v = version()
+    if not phone:
+        patch("appStoreReviewDetails", call("GET", f"v1/appStoreVersions/{v}/appStoreReviewDetail")["data"]["id"], {"notes": META["reviewNotes"]})
+        return print("review notes set, contact as it was")
     a = {"contactFirstName": "Yuma", "contactLastName": "Heymans", "contactPhone": phone, "contactEmail": "hello@genmagic.co", "demoAccountRequired": False, "notes": META["reviewNotes"]}
     cur = call("GET", f"v1/appStoreVersions/{v}/appStoreReviewDetail", ok=(404,)).get("data")
     if cur: patch("appStoreReviewDetails", cur["id"], a)

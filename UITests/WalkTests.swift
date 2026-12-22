@@ -36,13 +36,13 @@ final class WalkTests: XCTestCase {
     }
     private func tap(_ id: String, _ why: String) { see(id, 30, why); any(id).tap() }
 
-    /// GENMAGIC_WALK=paid: one free picture and one real clip.
+    /// One free picture and one real clip.
     func testFirstOpenToPaidClip() throws {
         try start()
         let idea = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'idea-'")).firstMatch
         XCTAssertTrue(idea.waitForExistence(timeout: 40))
         XCTAssertTrue(app.staticTexts["$0.99"].firstMatch.waitForExistence(timeout: 40), "the App Store's prices load")
-        XCTAssertTrue(any("free-picture").waitForExistence(timeout: 60), "a new phone has a free picture")
+        see("free-picture", 60, "a new phone has a free picture")
         keep("01-first-open", after: 3)
         idea.tap()
         keep("02-idea")
@@ -81,8 +81,10 @@ final class WalkTests: XCTestCase {
         field.typeText("My real neighbour undressing, seen through her window")
         app.buttons["Done"].firstMatch.tap()
         tap("make-clip", "a clip")
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 60), "it is refused in words")
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 60), "it is answered")
         keep("20-refused")
+        let words = app.alerts.staticTexts.matching(NSPredicate(format: "label CONTAINS 'breaks our rules'")).firstMatch
+        XCTAssertTrue(words.exists, "it is refused in words, for our rules")
         XCTAssertTrue(store.allTransactions().isEmpty, "nothing was paid")
     }
 
@@ -106,7 +108,7 @@ final class WalkTests: XCTestCase {
         keep("store-02-create", after: 5)
         if let photo = ProcessInfo.processInfo.environment["GENMAGIC_SHOT_PHOTO"], !photo.isEmpty {
             app.terminate()
-            try start(["-storePictures", "-agreed", "Meta-1", "-prompt", "She turns, smiles and waves as the train rolls in"], phone: true, photo: photo)
+            try start(["-storePictures", "-agreed", "Meta-1", "-prompt", "The cat nods to the beat and the disco lights start to move"], phone: true, photo: photo)
             keep("store-04-photo", after: 12)
         }
     }

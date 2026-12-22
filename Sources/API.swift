@@ -25,12 +25,33 @@ struct Holdings: Codable, Equatable {
     var makes: [Make] = []
 }
 
+/// Words in the phone's language (Resources/<language>.lproj, written by scripts/strings.py).
+func said(_ words: String.LocalizationValue) -> String { String(localized: words) }
+/// The server answers in English; on a phone in another language its codes are said in that language.
+let inEnglish = Bundle.main.preferredLocalizations.first?.hasPrefix("en") != false
+
 struct APIError: LocalizedError {
     var code: String
-    var message: String
+    /// The server's own words.
+    var answer: String?
     var errorDescription: String? { message }
-    static let offline = APIError(code: "offline", message: "No connection. Check your internet and try again.")
-    static let odd = APIError(code: "unavailable", message: "GenMagic could not be reached just now. Try again in a moment.")
+    static let offline = APIError(code: "offline")
+    static let odd = APIError(code: "unavailable")
+
+    var message: String {
+        if inEnglish, let answer { return answer }
+        switch code {
+        case "offline": return said("No connection. Check your internet and try again.")
+        case "policy": return said("This breaks our rules, so it was not made. You were not charged. Change the words or the photo.")
+        case "blocked": return said("GenMagic is closed on this phone because of requests that break our rules. If you think this is a mistake, write to hello@genmagic.co.")
+        case "bad_photo": return said("That photo could not be opened. Pick another one.")
+        case "slow_down": return said("That is a lot of tries in an hour. Take a short break and try again.")
+        case "no_free": return said("Your free picture is used.")
+        case "long_prompt": return said("Use fewer words.")
+        case "unavailable": return said("GenMagic could not be reached just now. Try again in a moment.")
+        default: return answer ?? said("GenMagic could not be reached just now. Try again in a moment.")
+        }
+    }
 }
 
 /// GenMagic's server (apps/app/src/app/api/ios): checks a request, records an App Store purchase, makes the clip.
@@ -63,9 +84,9 @@ enum API {
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200 ..< 300).contains(status) else {
-            let said = try? JSONDecoder().decode(Refusal.self, from: data)
-            guard let error = said?.error else { throw APIError.odd }
-            throw APIError(code: said?.code ?? "unavailable", message: error)
+            let refused = try? JSONDecoder().decode(Refusal.self, from: data)
+            guard let error = refused?.error else { throw APIError.odd }
+            throw APIError(code: refused?.code ?? "unavailable", answer: error)
         }
         guard let value = try? JSONDecoder().decode(T.self, from: data) else { throw APIError.odd }
         return value

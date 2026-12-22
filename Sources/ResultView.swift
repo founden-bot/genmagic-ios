@@ -48,7 +48,7 @@ struct ResultView: View {
         .task(id: make?.ready) {
             guard let make, make.ready else { return }
             file = try? await API.file(make)
-            if file == nil { note = "It is ready, but it could not be loaded. Check your connection and open it again." }
+            if file == nil { note = said("It is ready, but it could not be loaded. Check your connection and open it again.") }
         }
     }
 
@@ -76,10 +76,10 @@ struct ResultView: View {
     private func remind() {
         Task {
             let center = UNUserNotificationCenter.current()
-            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { note = "Notifications are off for GenMagic. You can turn them on in Settings."; return }
+            guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { note = said("Notifications are off for GenMagic. You can turn them on in Settings."); return }
             let content = UNMutableNotificationContent()
-            content.title = "Your clip should be ready"
-            content.body = "Open GenMagic to see it."
+            content.title = said("Your clip should be ready")
+            content.body = said("Open GenMagic to see it.")
             content.sound = .default
             try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 240, repeats: false)))
             told = true
@@ -92,7 +92,7 @@ struct ResultView: View {
         VStack(spacing: 20) {
             Spacer()
             Text(make.state == .withheld ? "This one was not kept" : "This one did not work").font(.title2.weight(.bold))
-            Text(make.error ?? "Something broke off. What you paid for is still yours.").foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(inEnglish ? make.error ?? said("Something broke off. What you paid for is still yours.") : make.state == .withheld ? said("The result broke our rules, so it was deleted. What you paid for is still yours.") : said("Something broke off. What you paid for is still yours.")).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Spacer()
             Button("Change the words") { dismiss() }.buttonStyle(BigButton())
         }
@@ -132,7 +132,7 @@ struct ResultView: View {
             if let busy = studio.busy {
                 HStack(spacing: 10) { Mark(spins: true).frame(width: 26); Text(busy).font(.headline) }.frame(minHeight: 54)
             } else {
-                Button(studio.units(offer) > 0 ? "Make it move, already paid" : studio.shop.price(offer).map { "Make it move, \($0)" } ?? "Make it move") { animate(make) }
+                Button(studio.units(offer) > 0 ? said("Make it move, already paid") : studio.shop.price(offer).map { said("Make it move, \($0)") } ?? said("Make it move")) { animate(make) }
                     .buttonStyle(BigButton()).disabled(file == nil).accessibilityIdentifier("make-it-move")
             }
             Text(Walk.storePictures ? "Made with sound, in a few minutes." : "One payment for one clip, with sound. Nothing renews.").font(.footnote).foregroundStyle(.secondary)
@@ -148,7 +148,7 @@ struct ResultView: View {
     private func save(_ make: Make) {
         guard let file else { return }
         Task {
-            guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { note = "GenMagic may not add to your photos. You can allow it in Settings."; return }
+            guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else { note = said("GenMagic may not add to your photos. You can allow it in Settings."); return }
             do {
                 try await PHPhotoLibrary.shared().performChanges {
                     if make.isPicture { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: file) } else { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file) }
@@ -160,7 +160,7 @@ struct ResultView: View {
                     try? await Task.sleep(for: .seconds(1.5))
                     requestReview()
                 }
-            } catch { note = "It could not be saved. Check that this phone has room left." }
+            } catch { note = said("It could not be saved. Check that this phone has room left.") }
         }
     }
 }
@@ -178,7 +178,7 @@ struct ReportView: View {
             Form {
                 Section("What is wrong with it?") {
                     ForEach(reasons, id: \.self) { r in
-                        Button { why = r } label: { HStack { Text(r).foregroundStyle(Color.primary); Spacer(); if why == r { Image(systemName: "checkmark") } } }
+                        Button { why = r } label: { HStack { Text(LocalizedStringKey(r)).foregroundStyle(Color.primary); Spacer(); if why == r { Image(systemName: "checkmark") } } }
                     }
                 }
                 Section("Anything to add?") { TextField("Optional", text: $more, axis: .vertical).lineLimit(2 ... 5) }
@@ -193,7 +193,7 @@ struct ReportView: View {
         Task {
             do {
                 try await API.report(id, [why ?? "", more].filter { !$0.isEmpty }.joined(separator: ": "))
-                state = "Thank you. We have it."
+                state = said("Thank you. We have it.")
                 try? await Task.sleep(for: .seconds(1.2))
                 dismiss()
             } catch { state = (error as? APIError)?.message ?? APIError.odd.message }
