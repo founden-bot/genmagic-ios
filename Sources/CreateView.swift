@@ -13,6 +13,8 @@ struct CreateView: View {
     @State private var offer = Offer.clips[0]
     @State private var picked: PhotosPickerItem?
     @State private var photo: UIImage?
+    /// A photo just picked, until the person says they may use it.
+    @State private var maybe: UIImage?
     @State private var waitingForYes: MakeRequest?
     @State private var idea: String?
     @FocusState private var typing: Bool
@@ -50,13 +52,16 @@ struct CreateView: View {
             .alert("GenMagic", isPresented: Binding(get: { studio.problem != nil && studio.open == nil }, set: { if !$0 { studio.problem = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(studio.problem ?? "") }
+            .alert("May you use this photo?", isPresented: Binding(get: { maybe != nil }, set: { if !$0 { maybe = nil } }), presenting: maybe) { image in
+                Button("Yes, everyone in it agrees") { photo = image; kind = .video }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in Text("Use photos of yourself or of people who said yes to this. Undressing people, intimate scenes and making fun of them are refused.") }
             .onAppear { if photo == nil, let kept = Walk.photo, let poster = Idea.all.first(where: { $0.id == kept })?.poster { photo = UIImage(contentsOfFile: poster.path) } }
             .onChange(of: picked) { _, item in
                 guard let item else { return }
                 Task {
                     if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                        photo = image
-                        kind = .video
+                        maybe = image
                     } else { studio.problem = said("That photo could not be opened. Pick another one.") }
                     picked = nil
                 }

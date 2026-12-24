@@ -26,8 +26,12 @@ struct HelpView: View {
                     LabeledContent("This phone's ID") { Text(Identity.current.id.uuidString.prefix(8)).textSelection(.enabled) }
                 }
                 Section {
-                    Text("Intimate or degrading pictures of real people, anything sexual with minors, hate and cruelty are refused, before anything is made and again on the result. Repeated tries close GenMagic on that phone. To report a result, open it and press Report.")
+                    Text("Refused, before anything is made and again on the result: anything sexual, children in unsafe scenes, intimate or degrading scenes with real people, real people by name, hate, cruelty, and characters or logos that belong to others.")
+                    Text("Repeated tries close GenMagic on that phone. To report a result, open it and press Report.")
                 } header: { Text("What is not allowed") }
+                Section("Who can see it") {
+                    Text("Only you. GenMagic has no feed, no profiles and no search: what you make is on this phone, and nobody else sees it unless you share it yourself.")
+                }
                 Section("Your data") {
                     Link("Privacy policy", destination: API.site.appendingPathComponent("legal/privacy"))
                     Link("Terms", destination: API.site.appendingPathComponent("legal/terms"))
