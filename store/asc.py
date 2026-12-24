@@ -5,7 +5,8 @@
   asc.py pictures <dir>       the framed PNGs of <dir>, sorted, in the 6.9" slot
   asc.py iap-picture <clips png> <pack png>   what App Review sees beside each in-app purchase
   asc.py review [phone]       notes for App Review, with the contact when a phone is given
-  asc.py film <mp4>           a film of the app on a real iPhone for App Review (made with phone.py), in place of the last one
+  asc.py attach <file>...     what App Review gets beside the notes, in place of what was there: the film of the app on a real
+                              iPhone (phone.py) and the safety document (safety-document.mts)
   asc.py build <number>       that processed build on version 1.0
   asc.py submit               version 1.0 and the in-app purchases to App Review
   asc.py state                what Apple holds now
@@ -122,16 +123,17 @@ def review(phone=None):
     else: call("POST", "v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": a, "relationships": {"appStoreVersion": rel("appStoreVersions", v)}}})
     print("review details set")
 
-def film(path):
+def attach(*paths):
     d = call("GET", f"v1/appStoreVersions/{version()}/appStoreReviewDetail")["data"]["id"]
     for old in call("GET", f"v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]: call("DELETE", f"v1/appStoreReviewAttachments/{old['id']}")
-    data = open(path, "rb").read()
-    made = upload("appStoreReviewAttachments", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"appStoreReviewDetail": rel("appStoreReviewDetails", d)}}, data)
-    for _ in range(12):
-        at = call("GET", f"v1/appStoreReviewAttachments/{made}")["data"]["attributes"]
-        if at["assetDeliveryState"]["state"] not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
-        time.sleep(5)
-    print("film", at["fileName"], at["fileSize"], at["assetDeliveryState"])
+    for path in paths:
+        data = open(path, "rb").read()
+        made = upload("appStoreReviewAttachments", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"appStoreReviewDetail": rel("appStoreReviewDetails", d)}}, data)
+        for _ in range(12):
+            at = call("GET", f"v1/appStoreReviewAttachments/{made}")["data"]["attributes"]
+            if at["assetDeliveryState"]["state"] not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
+            time.sleep(5)
+        print("attached", at["fileName"], at["fileSize"], at["assetDeliveryState"], flush=True)
 
 def build(number):
     b = call("GET", f"v1/builds?filter[app]={APP}&filter[version]={number}")["data"]
@@ -143,6 +145,11 @@ def build(number):
 def submit():
     """The version and every in-app purchase in one submission: Apple wants an app's first purchases with a version."""
     held = call("GET", f"v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS")["data"]
+    back = next((r["id"] for r in held if r["attributes"]["state"] == "UNRESOLVED_ISSUES"), None)
+    if back:  # sent back: the same submission goes in again, with what Apple refused marked as solved (23 Dec 2026)
+        for i in call("GET", f"v1/reviewSubmissions/{back}/items?limit=50")["data"]:
+            if i["attributes"]["state"] == "REJECTED": print("solved:", patch("reviewSubmissionItems", i["id"], {"resolved": True})["data"]["attributes"], flush=True)
+        return hand_in(back)
     sub = next((r["id"] for r in held if r["attributes"]["state"] == "READY_FOR_REVIEW"), None) or call("POST", "v1/reviewSubmissions", {"data": {
         "type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": rel("apps", APP)}}})["data"]["id"]
     def add(name, id):
@@ -155,6 +162,9 @@ def submit():
     for p in purchases():
         if p["attributes"]["state"] == "APPROVED": continue
         add("inAppPurchaseVersion", call("GET", f"v2/inAppPurchases/{p['id']}/versions")["data"][0]["id"])
+    hand_in(sub)
+
+def hand_in(sub):
     for turn in range(4):
         try:
             print("submitted:", patch("reviewSubmissions", sub, {"submitted": True})["data"]["attributes"]["state"]); return
@@ -172,4 +182,4 @@ def state():
 
 if __name__ == "__main__":
     step, rest = sys.argv[1], sys.argv[2:]
-    {"listing": listing, "pictures": pictures, "iap-picture": iap_picture, "review": review, "film": film, "build": build, "submit": submit, "state": state}[step](*rest)
+    {"listing": listing, "pictures": pictures, "iap-picture": iap_picture, "review": review, "attach": attach, "build": build, "submit": submit, "state": state}[step](*rest)

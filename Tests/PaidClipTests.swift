@@ -117,7 +117,15 @@ final class PaidClipTests: XCTestCase {
         defer { running.cancel() }
         for _ in 0 ..< 180 where studio.units(clip) == 0 { try await Task.sleep(for: .seconds(1)) }
         XCTAssertEqual(studio.units(clip), 1, "the clip that was paid for is there")
-        for await t in Transaction.unfinished { XCTFail("a purchase was left open: \(t)") }
+        // The clip shows as soon as the server has the purchase; the app closes it with Apple a moment later (24 Dec 2026).
+        var open = 1
+        for _ in 0 ..< 20 where open > 0 {
+            open = 0
+            for await _ in Transaction.unfinished { open += 1 }
+            if open > 0 { try await Task.sleep(for: .seconds(1)) }
+        }
+        XCTAssertEqual(open, 0, "a purchase was left open")
+        XCTAssertEqual(studio.units(clip), 1, "it is there once, not twice")
     }
 
     private func wait(_ studio: Studio, _ seconds: Int, _ what: String) async throws {
