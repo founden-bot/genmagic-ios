@@ -5,8 +5,8 @@
   asc.py pictures <dir>       the framed PNGs of <dir>, sorted, in the 6.9" slot
   asc.py iap-picture <clips png> <pack png>   what App Review sees beside each in-app purchase
   asc.py review [phone]       notes for App Review, with the contact when a phone is given
-  asc.py attach <file>...     what App Review gets beside the notes, in place of what was there: the film of the app on a real
-                              iPhone (phone.py) and the safety document (safety-document.mts)
+  asc.py attach <file>        the one file App Review gets beside the notes (Apple takes no second), in place of what was there:
+                              the safety document (safety-document.mts), which links to the film (phone.py) on genmagic.co
   asc.py build <number>       that processed build on version 1.0
   asc.py submit               version 1.0 and the in-app purchases to App Review
   asc.py state                what Apple holds now
@@ -123,17 +123,16 @@ def review(phone=None):
     else: call("POST", "v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": a, "relationships": {"appStoreVersion": rel("appStoreVersions", v)}}})
     print("review details set")
 
-def attach(*paths):
+def attach(path):
     d = call("GET", f"v1/appStoreVersions/{version()}/appStoreReviewDetail")["data"]["id"]
     for old in call("GET", f"v1/appStoreReviewDetails/{d}/appStoreReviewAttachments")["data"]: call("DELETE", f"v1/appStoreReviewAttachments/{old['id']}")
-    for path in paths:
-        data = open(path, "rb").read()
-        made = upload("appStoreReviewAttachments", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"appStoreReviewDetail": rel("appStoreReviewDetails", d)}}, data)
-        for _ in range(12):
-            at = call("GET", f"v1/appStoreReviewAttachments/{made}")["data"]["attributes"]
-            if at["assetDeliveryState"]["state"] not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
-            time.sleep(5)
-        print("attached", at["fileName"], at["fileSize"], at["assetDeliveryState"], flush=True)
+    data = open(path, "rb").read()
+    made = upload("appStoreReviewAttachments", {"attributes": {"fileName": os.path.basename(path), "fileSize": len(data)}, "relationships": {"appStoreReviewDetail": rel("appStoreReviewDetails", d)}}, data)
+    for _ in range(12):
+        at = call("GET", f"v1/appStoreReviewAttachments/{made}")["data"]["attributes"]
+        if at["assetDeliveryState"]["state"] not in ("AWAITING_UPLOAD", "UPLOAD_COMPLETE"): break
+        time.sleep(5)
+    print("attached", at["fileName"], at["fileSize"], at["assetDeliveryState"])
 
 def build(number):
     b = call("GET", f"v1/builds?filter[app]={APP}&filter[version]={number}")["data"]

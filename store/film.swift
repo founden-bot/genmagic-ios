@@ -31,7 +31,7 @@ Task {
     let e = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality)!
     e.videoComposition = comp; e.timeRange = CMTimeRange(start: CMTime(seconds: Double(a[3])!, preferredTimescale: 600), end: CMTime(seconds: Double(a[4])!, preferredTimescale: 600))
     try? FileManager.default.removeItem(atPath: a[2])
-    e.fileLengthLimit = 40_000_000
+    e.fileLengthLimit = 15_000_000
     e.outputURL = URL(fileURLWithPath: a[2]); e.outputFileType = .mp4
     await e.export(); print("export", e.status.rawValue, e.error.map { "\($0)" } ?? ""); sem.signal()
 }
